@@ -1,4 +1,4 @@
-import { makeObservable, observable, toJS } from 'mobx'
+import { makeObservable, observable, toJS, action } from 'mobx'
 import React, { ElementType, FC, ReactNode } from 'react'
 
 const TemplateContext = React.createContext<BaseTemplate>(undefined as any)
@@ -16,6 +16,8 @@ export abstract class BaseTemplate<D = unknown, C = unknown> {
     makeObservable(this, {
       data: observable,
       config: observable,
+      importData: action,
+      importConfig: action,
     })
   }
 
@@ -39,7 +41,7 @@ export abstract class BaseTemplate<D = unknown, C = unknown> {
 
   importData(data?: D) {
     if (data) {
-      this.data = data
+      this.data = JSON.parse(JSON.stringify(data))
     } else {
       this.data = toJS(this.defaultData)
     }
@@ -47,7 +49,7 @@ export abstract class BaseTemplate<D = unknown, C = unknown> {
 
   importConfig(config?: C) {
     if (config) {
-      this.config = config
+      this.config = JSON.parse(JSON.stringify(config))
     } else {
       this.config = toJS(this.defaultConfig)
     }

@@ -3,6 +3,8 @@ import { config } from 'src/config'
 import { toEditor } from 'src/pages/editor/route'
 import { chooseFile } from 'src/shared/func/chooseFile'
 
+export let lastImportConfig: any = null
+
 export const appStore = new (class {
   print = false
 
@@ -34,13 +36,18 @@ export const appStore = new (class {
     const file = files[0]
     const reader = new FileReader()
     reader.onloadend = () => {
-      const config = JSON.parse(reader.result as string)
+      const parsed = JSON.parse(reader.result as string)
+      lastImportConfig = parsed.templateConfig
       toEditor({
-        params: { key: config.templateKey },
-        data: config.templateConfig,
+        params: { key: parsed.templateKey },
+        data: { ...parsed.templateConfig, _isImport: true },
       })
     }
     reader.readAsText(file)
+  }
+
+  clearLastImportConfig = () => {
+    lastImportConfig = null
   }
 
   toGithub = () => {

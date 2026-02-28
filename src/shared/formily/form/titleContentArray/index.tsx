@@ -10,7 +10,11 @@ interface TitleContentArrayProps {
   contentPlaceholder?: string
 }
 
-export const TitleContentArray: FC<TitleContentArrayProps> = ({ name, titlePlaceholder, contentPlaceholder }) => {
+export const TitleContentArray: FC<TitleContentArrayProps> = ({
+  name,
+  titlePlaceholder = '请输入标题',
+  contentPlaceholder = '请输入内容',
+}) => {
   return (
     <FormItem>
       <div className={styles.index}>
@@ -46,9 +50,4 @@ export const TitleContentArray: FC<TitleContentArrayProps> = ({ name, titlePlace
       </div>
     </FormItem>
   )
-}
-
-TitleContentArray.defaultProps = {
-  titlePlaceholder: '请输入标题',
-  contentPlaceholder: '请输入内容',
 }
