@@ -2,6 +2,7 @@ import { makeAutoObservable } from 'mobx'
 import { config } from 'src/config'
 import { toEditor } from 'src/pages/editor/route'
 import { chooseFile } from 'src/shared/func/chooseFile'
+import { historyDB } from 'src/shared/historyDB'
 
 export const appStore = new (class {
   print = false
@@ -33,8 +34,21 @@ export const appStore = new (class {
 
     const file = files[0]
     const reader = new FileReader()
-    reader.onloadend = () => {
+    reader.onloadend = async () => {
       const config = JSON.parse(reader.result as string)
+      
+      const version = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        timestamp: Date.now(),
+        name: `导入版本 ${new Date().toLocaleString('zh-CN')}`,
+        trigger: 'import' as const,
+        templateKey: config.templateKey,
+        templateName: config.templateName || config.templateKey,
+        config: config.templateConfig?.config,
+        data: config.templateConfig?.data,
+      }
+      await historyDB.addVersion(version)
+      
       toEditor({
         params: { key: config.templateKey },
         data: config.templateConfig,

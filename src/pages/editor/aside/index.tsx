@@ -5,6 +5,7 @@ import { Suspense, useRef } from 'react'
 import { TemplateCard } from 'src/components/templateCard'
 import { useStore } from 'src/shared/storeProvider'
 import { FloatingActions } from '../floatingActions'
+import { HistoryPanel } from '../historyPanel'
 import { Store } from '../store'
 import styles from './index.module.scss'
 
@@ -21,11 +22,22 @@ const FORM_MENUS = [
     label: '模板',
     value: 'template' as const,
   },
+  {
+    label: '历史',
+    value: 'history' as const,
+  },
 ]
 
 export const Aside = () => {
   const contentRef = useRef<HTMLDivElement>(null)
   const store = useStore<Store>()
+
+  const handleMenuClick = (value: 'data' | 'config' | 'template' | 'history') => {
+    if (value !== 'history') {
+      store.previewHistoryVersion(null)
+    }
+    store.currentForm = value
+  }
 
   const renderAvailableTemplates = (
     <Observer>
@@ -55,7 +67,7 @@ export const Aside = () => {
             <div
               key={menu.value}
               className={clsx(styles.item, store.currentForm === menu.value && styles.active)}
-              onClick={() => (store.currentForm = menu.value)}
+              onClick={() => handleMenuClick(menu.value)}
             >
               {menu.label.split('').map((word, i) => (
                 <span key={i}>{word}</span>
@@ -65,7 +77,7 @@ export const Aside = () => {
         })}
       </div>
       <div className={styles.container}>
-        {store.currentForm !== 'template' && <FloatingActions target={contentRef} />}
+        {store.currentForm !== 'template' && store.currentForm !== 'history' && <FloatingActions target={contentRef} />}
         <div className={styles.content} ref={contentRef}>
           {store.currentForm === 'data' && (
             <Suspense fallback={<Spin />}>
@@ -78,6 +90,7 @@ export const Aside = () => {
             </Suspense>
           )}
           {store.currentForm === 'template' && renderAvailableTemplates}
+          {store.currentForm === 'history' && <HistoryPanel />}
         </div>
       </div>
     </div>
