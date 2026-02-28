@@ -1,6 +1,37 @@
 .index {
   padding: 68px 16px;
   position: relative;
+
+  .previewBanner {
+    position: fixed;
+    top: var(--header-height);
+    left: calc(var(--form-width));
+    right: 0;
+    background: #e6f7ff;
+    border-bottom: 1px solid #91d5ff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+
+    .previewInfo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .previewTime {
+        color: #666;
+        font-size: 14px;
+      }
+    }
+
+    .previewActions {
+      display: flex;
+      gap: 8px;
+    }
+  }
+
   .toolbar {
     position: absolute;
     top: 16px;

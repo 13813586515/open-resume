@@ -1,0 +1,108 @@
+.panel {
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0 16px 0;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 16px;
+
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+    }
+  }
+
+  .settings {
+    background: #f5f5f5;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+
+    .settingItem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #666;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .select {
+        padding: 2px 8px;
+        border: 1px solid #d9d9d9;
+        border-radius: 4px;
+        background: #fff;
+        font-size: 13px;
+        cursor: pointer;
+
+        &:focus {
+          outline: none;
+          border-color: var(--color-primary);
+        }
+      }
+    }
+  }
+
+  .list {
+    flex: 1;
+    overflow-y: auto;
+
+    :global {
+      .ant-list-item {
+        padding: 12px;
+        border-bottom: 1px solid #f0f0f0;
+
+        &:hover {
+          background: #fafafa;
+        }
+      }
+
+      .ant-list-item-meta {
+        margin-bottom: 0;
+      }
+
+      .ant-list-item-meta-title {
+        margin-bottom: 4px;
+      }
+
+      .ant-list-item-action {
+        margin-left: 8px;
+      }
+    }
+
+    .listItem {
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background: #f0f7ff;
+      }
+
+      .itemTitle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .time {
+          font-weight: 500;
+          color: #333;
+        }
+      }
+    }
+
+    .activeItem {
+      background: #e6f7ff !important;
+      border-left: 3px solid #1890ff;
+    }
+  }
+}
