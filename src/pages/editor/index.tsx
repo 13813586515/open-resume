@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Observer } from 'mobx-react-lite'
 import { useParams } from 'oh-router-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { StoreProvider } from 'src/shared/storeProvider'
 import { appStore } from 'src/stores/app'
 import { Aside } from './aside'
@@ -17,6 +17,23 @@ export const EditorPage = () => {
     return new Store(key!)
   }, [key])
   const Provider = useMemo(() => store.template.provider, [store])
+
+  useEffect(() => {
+    const checkState = () => {
+      const state = (window as any).history.state?.usr
+      if (state && (state.config || state.data)) {
+        if (state.config) {
+          store.template.importConfig(state.config)
+        }
+        if (state.data) {
+          store.template.importData(state.data)
+        }
+      }
+    }
+    
+    window.addEventListener('popstate', checkState)
+    return () => window.removeEventListener('popstate', checkState)
+  }, [store])
 
   return (
     <StoreProvider value={store}>
