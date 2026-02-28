@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Observer } from 'mobx-react-lite'
 import { useParams } from 'oh-router-react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { StoreProvider } from 'src/shared/storeProvider'
 import { appStore } from 'src/stores/app'
 import { Aside } from './aside'
@@ -16,6 +16,13 @@ export const EditorPage = () => {
   const store = useMemo(() => {
     return new Store(key!)
   }, [key])
+
+  useEffect(() => {
+    return () => {
+      store.dispose()
+    }
+  }, [store])
+
   const Provider = useMemo(() => store.template.provider, [store])
 
   return (

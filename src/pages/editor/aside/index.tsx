@@ -4,6 +4,7 @@ import { Observer, useObserver } from 'mobx-react-lite'
 import { Suspense, useRef } from 'react'
 import { TemplateCard } from 'src/components/templateCard'
 import { useStore } from 'src/shared/storeProvider'
+import { VersionHistoryPanel } from 'src/shared/versionHistory/VersionHistoryPanel'
 import { FloatingActions } from '../floatingActions'
 import { Store } from '../store'
 import styles from './index.module.scss'
@@ -20,6 +21,10 @@ const FORM_MENUS = [
   {
     label: '模板',
     value: 'template' as const,
+  },
+  {
+    label: '历史',
+    value: 'history' as const,
   },
 ]
 
@@ -65,7 +70,7 @@ export const Aside = () => {
         })}
       </div>
       <div className={styles.container}>
-        {store.currentForm !== 'template' && <FloatingActions target={contentRef} />}
+        {store.currentForm !== 'template' && store.currentForm !== 'history' && <FloatingActions target={contentRef} />}
         <div className={styles.content} ref={contentRef}>
           {store.currentForm === 'data' && (
             <Suspense fallback={<Spin />}>
@@ -78,6 +83,16 @@ export const Aside = () => {
             </Suspense>
           )}
           {store.currentForm === 'template' && renderAvailableTemplates}
+          {store.currentForm === 'history' && (
+            <VersionHistoryPanel
+              templateKey={store.template.key}
+              templateName={store.template.name}
+              onRollback={(data, config) => store.rollbackToVersion(data, config)}
+              onPreview={(data, config, createdAt) => store.previewVersionData(data, config, createdAt)}
+              isPreviewing={store.isPreviewing}
+              previewVersionTime={store.previewVersion?.createdAt || null}
+            />
+          )}
         </div>
       </div>
     </div>
