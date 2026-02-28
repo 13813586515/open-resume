@@ -3,9 +3,10 @@ import { saveAs } from 'file-saver'
 import { toBlob } from 'html-to-image'
 import { makeAutoObservable } from 'mobx'
 import { openExportPDFHelp } from 'src/components/popups/exportPDFHelp'
+import { historyStore } from 'src/shared/history/store'
 import { router } from 'src/router'
 import { showInfo } from 'src/shared/toast'
-import { appStore } from 'src/stores/app'
+import { appStore, lastImportConfig } from 'src/stores/app'
 import { templates } from 'src/templates'
 import { BaseTemplate } from 'src/templates/template'
 import { toEditor } from './route'
@@ -15,12 +16,25 @@ export class Store {
 
   grayPreview = false
 
+  previewData: any = null
+  previewConfig: any = null
+  isPreviewing = false
+
   constructor(key: string) {
     this.template = templates.find((tmp) => tmp.key === key)!
     const state: any = router.location?.state
 
-    this.template.importConfig(state?.config)
-    this.template.importData(state?.data)
+    let realState = state
+    if (state?._isImport === true) {
+      const { _isImport, ...rest } = state
+      realState = rest
+      setTimeout(() => {
+        this.saveSnapshot('导入新配置后')
+      }, 100)
+    }
+
+    this.template.importConfig(realState?.config)
+    this.template.importData(realState?.data)
 
     if (!state) {
       showInfo('已自动填充初始信息')
@@ -31,15 +45,17 @@ export class Store {
     })
   }
 
-  currentForm: 'data' | 'config' | 'template' = 'data'
+  currentForm: 'data' | 'config' | 'template' | 'history' = 'data'
 
   get availableTemplates() {
     return templates.filter((t) => t.dataForm === this.template.dataForm && t.key !== this.template.key)
   }
 
-  exportJson = () => {
+  exportJson = async () => {
     const config = this.template.exportConfig()
     const data = this.template.exportData()
+
+    await this.saveSnapshot('导出JSON前')
 
     saveAs(
       new Blob(
@@ -59,10 +75,57 @@ export class Store {
     )
   }
 
+  saveSnapshot = async (reason?: string) => {
+    try {
+      const config = this.template.exportConfig()
+      const data = this.template.exportData()
+      const name = reason ? `${reason} - ${new Date().toLocaleString('zh-CN')}` : undefined
+      await historyStore.createSnapshot(this.template.key, this.template.name, data, config, name)
+    } catch (e) {
+      console.error('保存快照失败', e)
+    }
+  }
+
+  restoreSnapshot = (data: any, config: any) => {
+    this.template.importData({ ...data })
+    this.template.importConfig({ ...config })
+    this.isPreviewing = false
+    this.previewData = null
+    this.previewConfig = null
+    showInfo('已恢复历史版本')
+  }
+
+  previewSnapshot = (data: any, config: any) => {
+    if (!this.isPreviewing) {
+      this.previewData = this.template.exportData()
+      this.previewConfig = this.template.exportConfig()
+    }
+    this.template.importData({ ...data })
+    this.template.importConfig({ ...config })
+    this.isPreviewing = true
+  }
+
+  exitPreview = () => {
+    if (this.isPreviewing && this.previewData) {
+      this.template.importData({ ...this.previewData })
+      this.template.importConfig({ ...this.previewConfig })
+    }
+    this.isPreviewing = false
+    this.previewData = null
+    this.previewConfig = null
+  }
+
+  initAutoSave = () => {
+    historyStore.startAutoSave(async () => {
+      await this.saveSnapshot('自动保存')
+    })
+  }
+
   exportMenuOpen = false
 
   exportPdf = async () => {
     this.exportMenuOpen = false
+    await this.saveSnapshot('导出PDF前')
     await openExportPDFHelp()
     appStore.callPrint()
   }
@@ -95,9 +158,11 @@ export class Store {
     }
   }
 
-  changeTemplate = (key: string) => {
+  changeTemplate = async (key: string) => {
     const targetTemplate = templates.find((it) => it.key === key)
     if (!targetTemplate) return
+
+    await this.saveSnapshot('切换模板前')
 
     if (targetTemplate.dataForm === this.template.dataForm) {
       toEditor({
